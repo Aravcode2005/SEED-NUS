@@ -1,0 +1,24 @@
+[project]
+name = "ifgo"
+version = "0.1.0"
+description = "IF/GO: conditional travel commitments through an autonomous MCP agent (SEED Hackathon 2026, team hexShadows)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["mcp>=2.3"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+ifgo-server = "ifgo.server:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["ifgo"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
