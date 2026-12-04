@@ -627,14 +627,18 @@ def _verify(conn, action: str, p: dict, touched: list[str]) -> dict:
 
 
 def approve_action(conn, token: str) -> dict:
-    a = row(conn.execute("SELECT * FROM authorizations WHERE token=?", (token,)))
-    if not a or a["status"] != "pending":
-        raise IfGoError(f"No pending authorization {token!r}. Request the action again.")
-    p = json.loads(a["payload"])
-    run = {"book": _execute_book, "cancel": _execute_cancel, "modify": _execute_modify}[a["action"]]
-    with _tx(conn):
-        touched = run(conn, p)
-        conn.execute("UPDATE authorizations SET status='approved' WHERE token=?", (token,))
+    try:
+        with _tx(conn):
+            a = row(conn.execute("SELECT * FROM authorizations WHERE token=?", (token,)))
+            if not a or a["status"] != "pending":
+                raise IfGoError(f"No pending authorization {token!r}. Request the action again.")
+            p = json.loads(a["payload"])
+            run = {"book": _execute_book, "cancel": _execute_cancel, "modify": _execute_modify}[a["action"]]
+            touched = run(conn, p)
+            conn.execute("UPDATE authorizations SET status='approved' WHERE token=?", (token,))
+    except IfGoError:
+        conn.execute("UPDATE authorizations SET status='rejected' WHERE token=? AND status='pending'", (token,))
+        raise
     check = _verify(conn, a["action"], p, touched)
     return {"token": token, "action": a["action"], "summary": a["summary"],
             "result": "SUCCESS" if check["verified"] else "FAILED_VERIFICATION",

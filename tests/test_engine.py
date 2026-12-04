@@ -126,3 +126,24 @@ def test_second_approval_cannot_double_book(conn):
     assert e.reconcile(conn)["net_spent"] == before
     n = conn.execute("SELECT COUNT(*) FROM bookings WHERE trip_id='T-MUM' AND status='confirmed'").fetchone()[0]
     assert n == 3
+
+
+def test_losing_token_is_marked_rejected(conn):
+    first = e.request_booking(conn, "T-MUM")["authorization_token"]
+    second = e.request_booking(conn, "T-MUM")["authorization_token"]
+    e.approve_action(conn, first)
+    with pytest.raises(e.IfGoError, match="already booked"):
+        e.approve_action(conn, second)
+    pending = [a["token"] for a in e.list_pending(conn)]
+    assert second not in pending
+    status = conn.execute("SELECT status FROM authorizations WHERE token=?", (second,)).fetchone()[0]
+    assert status == "rejected"
+
+
+def test_approved_token_stays_approved_when_reused(conn):
+    token = e.request_booking(conn, "T-MUM")["authorization_token"]
+    e.approve_action(conn, token)
+    with pytest.raises(e.IfGoError, match="No pending"):
+        e.approve_action(conn, token)
+    status = conn.execute("SELECT status FROM authorizations WHERE token=?", (token,)).fetchone()[0]
+    assert status == "approved"
