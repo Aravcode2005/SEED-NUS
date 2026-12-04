@@ -114,3 +114,15 @@ def test_sold_out_rolls_back(conn):
         e.approve_action(conn, auth["authorization_token"])
     assert e.net_spent(conn) == 0
     assert conn.execute("SELECT COUNT(*) FROM bookings").fetchone()[0] == 0
+
+
+def test_second_approval_cannot_double_book(conn):
+    first = e.request_booking(conn, "T-MUM")["authorization_token"]
+    second = e.request_booking(conn, "T-MUM")["authorization_token"]
+    e.approve_action(conn, first)
+    before = e.reconcile(conn)["net_spent"]
+    with pytest.raises(e.IfGoError, match="already booked"):
+        e.approve_action(conn, second)
+    assert e.reconcile(conn)["net_spent"] == before
+    n = conn.execute("SELECT COUNT(*) FROM bookings WHERE trip_id='T-MUM' AND status='confirmed'").fetchone()[0]
+    assert n == 3

@@ -534,6 +534,10 @@ def _new_booking_id(conn) -> str:
 
 
 def _execute_book(conn, p: dict) -> list[str]:
+    already = conn.execute("SELECT COUNT(*) FROM bookings WHERE trip_id=? AND status='confirmed'",
+                           (p["trip_id"],)).fetchone()[0]
+    if already > 0:
+        raise IfGoError(f"Trip {p['trip_id']} is already booked. Nothing was charged.")
     ids = []
     for inv_id in p["inventory_ids"]:
         i = _inv(conn, inv_id)
