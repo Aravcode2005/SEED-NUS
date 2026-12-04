@@ -1,0 +1,69 @@
+/* Design tokens: the only place colours, type, spacing, radii and shadows are
+   defined. Components use these variables, so a retheme happens here. */
+:root {
+  /* Google's four colours. "-ink" variants pass 4.5:1 contrast as text on
+     white; "-soft" variants are tints for backgrounds. Colour never carries
+     meaning alone: every coloured state also has an icon or a label. */
+  --blue: #1a73e8;
+  --blue-ink: #1558b0;
+  --blue-soft: #e8f0fe;
+  --red: #d93025;
+  --red-ink: #b3261e;
+  --red-soft: #fce8e6;
+  --yellow: #f9ab00;
+  --yellow-ink: #855000;
+  --yellow-soft: #fef3d3;
+  --green: #1e8e3e;
+  --green-ink: #146c2e;
+  --green-soft: #e6f4ea;
+
+  --ink: #1f1f1f;
+  --ink-2: #474a50;
+  --ink-3: #676b72;
+  --line: #e2e6ed;
+  --line-strong: #cbd2dc;
+  --page: #f6f8fc;
+  --surface: #ffffff;
+  --surface-2: #f0f3f8;
+
+  /* Used sparingly: the logo slash, the hero glow, the assistant composer. */
+  --brand-gradient: linear-gradient(115deg, #4285f4 0%, #34a853 36%, #fbbc04 64%, #ea4335 100%);
+
+  /* Type: one family. Figtree's rounded geometry sits close to Google's
+     product type without copying it. Scale steps follow a ~1.2 ratio. */
+  --font: "Figtree", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.4375rem;
+  --text-2xl: 1.875rem;
+  --text-hero: clamp(1.75rem, 1.05rem + 2.3vw, 2.625rem);
+
+  /* Radii follow hierarchy: bigger surfaces are rounder. */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  /* Shadows: cards barely lift, floating things (sheets, menus) lift more. */
+  --shadow-card: 0 1px 2px rgba(32, 48, 70, 0.06), 0 1px 6px rgba(32, 48, 70, 0.04);
+  --shadow-lift: 0 4px 16px rgba(32, 48, 70, 0.1), 0 1px 4px rgba(32, 48, 70, 0.06);
+  --shadow-float: 0 20px 50px rgba(32, 48, 70, 0.18), 0 4px 12px rgba(32, 48, 70, 0.08);
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --fast: 150ms;
+  --med: 280ms;
+
+  --nav-w: 96px;
+  --topbar-h: 64px;
+  --bottom-nav-h: 68px;
+  --gutter: 32px;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --gutter: 16px;
+  }
+}

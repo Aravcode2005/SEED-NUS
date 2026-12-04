@@ -31,9 +31,9 @@ talks to their assistant and never opens an app.
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -e ".[dev]"
+.venv/bin/pip install -e ".[dev]"    / python -m pip install -e ".[dev]"
 
-.venv/bin/pytest -q            # 11 tests
+python -m pytest -q            # 11 tests
 .venv/bin/python demo.py       # full scripted scenario over a real MCP stdio connection
 .venv/bin/python demo.py --interactive   # you approve or decline each money-moving action
 ```
