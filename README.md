@@ -148,6 +148,9 @@ plain-language reasons (stored in `decisions` for `explain_trip`):
 * **Append-only ledger.** Charges, refunds and fees are recorded separately, so every rupee can be traced:
   `get_trip_summary` states `charges − refunds + fees = net spent` against the trip budget, plus the global
   reconciliation (ledger = active bookings + fees lost).
+* **Audit log of every tool call.** Each MCP tool call the assistant makes is appended to the `audit_log`
+  table: tool name, arguments, whether it returned an error, the result (first 4,000 characters) and how long it
+  took. It survives `reset_demo_data`, so you can always replay exactly what the AI did.
 * **Slot guard.** A trip holds one outbound, one return, one stay and each activity once. A second stay or the
   same activity is refused with "already booked" inside the approval transaction; nothing is charged.
 * **No silent changes.** `update_trip` never moves money: it lists the bookings that no longer fit, with

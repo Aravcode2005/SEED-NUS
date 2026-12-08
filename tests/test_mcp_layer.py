@@ -250,3 +250,18 @@ def test_city_table_and_unknown_city(empty):
     assert market.distance_km("Mumbai", "Goa") == pytest.approx(440, abs=60)
     assert 350 <= market.distance_km("Xyzville", "Mumbai") <= 1800
     assert e.search_flights(empty, "Delhi", "Zurich", "2026-12-20")[0]["price"] > 30000  # international pricing
+
+
+def test_every_tool_call_is_audited(tmp_path):
+    async def script(c):
+        await c.call_tool("set_total_budget", {"amount": 50000})
+        await c.call_tool("explain_trip", {"trip_id": "T-NOPE-9"})  # plain error, still audited
+        await c.call_tool("reset_demo_data", {"scenario": "empty"})
+    run_mcp(tmp_path, script)
+    conn = connect(tmp_path / "mcp.db")
+    log = [dict(r) for r in conn.execute("SELECT * FROM audit_log ORDER BY id")]
+    assert [r["tool"] for r in log] == ["set_total_budget", "explain_trip", "reset_demo_data"]
+    assert json.loads(log[0]["args"]) == {"amount": 50000}
+    assert log[0]["ok"] == 1 and log[1]["ok"] == 0 and "error" in json.loads(log[1]["result"])
+    assert json.loads(log[2]["args"]) == {"scenario": "empty"}  # the inner helper is not recorded
+    assert all(r["duration_ms"] >= 0 for r in log)

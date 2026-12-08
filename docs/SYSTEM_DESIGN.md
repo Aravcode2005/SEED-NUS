@@ -12,7 +12,8 @@
 - 🔜 Real data through **Duffel** (flights + Stays hotels) behind a provider layer (§4.5).
 - 🔜 **Integer paise** money, real fare rules, price history (§3.3).
 - 🔜 **Razorpay/Cashfree payments in test mode**: approval = traveller pays with UPI PIN/OTP (§4.6).
-- 🔜 Multiple users, token expiry, audit log (§4.7, §7).
+- ✅ Audit log of every AI tool call (`audit_log`, written in `server._wrap`).
+- 🔜 Multiple users, token expiry (§4.7, §7).
 
 ## 1. Overview
 
@@ -431,7 +432,7 @@ captured or voided) and resolves them.
 | **External calls** | Never inside a transaction or lock; timeouts and retries; results recorded in a short transaction afterwards | 🔜 |
 | **Safety** | Consent needs a single-use token today; bank PIN/OTP with payments; autonomy policy (§4.4) | ✅ / 🔜 |
 | **Secrets** | `.env` (git-ignored) for Duffel and gateway keys | 🔜 |
-| **Auditability** | Append-only ledger, decision log with reasons, authorization history, per-trip spend vs cap · 🔜 audit log of every AI tool call | ✅ / 🔜 |
+| **Auditability** | Append-only ledger, decision log with reasons, authorization history, per-trip spend vs cap, audit log of every AI tool call | ✅ |
 | **Explainability** | Every verdict includes the numbers behind it | ✅ |
 | **Configuration** | `IFGO_DB` sets the database path; `--http` selects streamable HTTP on `:8000/mcp`; stdio is the default. 🔜 `IFGO_PROVIDER=mock|duffel` | ✅ / 🔜 |
 | **Testing** | 14 engine tests (planning, consent, single-use tokens, events, conflicts, modification, budget, rollback, **no double booking**, **losing token rejected**, **approved token stays approved**) + 8 REST API tests = **22**. `demo.py` runs the whole flow over real MCP stdio. Rule: no feature without a test, especially money | ✅ |
@@ -468,7 +469,7 @@ Built feature by feature, each on its own branch, merged only when all tests pas
 | D | 1–2 | Book and cancel through Duffel (test); re-quote at approval; live ↔ mock switch | 🔜 |
 | E | 3 | Risk engine v2: real penalties, `price_history`, deadline watcher, smart cancellation | 🔜 |
 | F | 5 | Payments in test mode: checkout, webhooks, authorise → book → capture, refunds, stuck-payment job; **token expiry** | 🔜 |
-| G | 4, 6, 7 | Multiple users; audit log; Claude search tools + UI search screen; live UI updates (polling → SSE); HTTPS deploy | 🔜 |
+| G | 4, 6, 7 | Multiple users; per-user audit log; Claude search tools + UI search screen; live UI updates (polling → SSE); HTTPS deploy | 🔜 |
 | Later | 8 | Real money (business registration, gateway KYC, tax/travel rules, with professional advice); Postgres; workers; OAuth | 🔜 |
 
 **Hackathon minimum demo:** Phase 0 + Duffel search/book/cancel (test) + live prices if the account is verified

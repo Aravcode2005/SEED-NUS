@@ -107,6 +107,18 @@ CREATE TABLE IF NOT EXISTS decisions (
     reasons TEXT NOT NULL  -- JSON list of strings
 );
 
+-- Every MCP tool call the assistant made, so what the AI did can be replayed.
+-- Kept across reset_demo_data: the audit trail outlives the demo data it describes.
+CREATE TABLE IF NOT EXISTS audit_log (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts          TEXT NOT NULL DEFAULT (datetime('now')),
+    tool        TEXT NOT NULL,
+    args        TEXT NOT NULL,     -- JSON, the tool's arguments by name
+    ok          INTEGER NOT NULL,  -- 0 when the call returned {"error": ...}
+    result      TEXT NOT NULL,     -- JSON, cut to the first 4000 characters
+    duration_ms REAL NOT NULL
+);
+
 -- Every confirmation email IF/GO composed: sent, simulated (no mail server) or failed.
 CREATE TABLE IF NOT EXISTS outbox (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -5,10 +5,12 @@ Run:  python -m ifgo.server            (stdio, for Claude Desktop / Claude Code)
 """
 from __future__ import annotations
 
+import json
 import logging
 import os
 import sys
 import threading
+import time
 from typing import Literal
 
 from mcp.server.mcpserver import MCPServer
@@ -80,20 +82,45 @@ _lock = threading.Lock()  # tools run in worker threads; serialize DB access
 log = logging.getLogger("ifgo")
 
 
+AUDIT_RESULT_CHARS = 4000
+
+
+def _audit(tool: str, args: dict, result, duration_ms: float) -> None:
+    """Append one tool call to audit_log. Best effort: a failed audit write never fails the call."""
+    try:
+        ok = not (isinstance(result, dict) and "error" in result)
+        _conn.execute(
+            "INSERT INTO audit_log (tool, args, ok, result, duration_ms) VALUES (?,?,?,?,?)",
+            (tool, json.dumps(args, default=str), int(ok),
+             json.dumps(result, default=str)[:AUDIT_RESULT_CHARS], round(duration_ms, 1)))
+    except Exception:
+        log.exception("audit write for %s failed", tool)
+
+
 def _wrap(fn, *a, **kw):
-    """Run one engine call under the lock. Never raises: errors become {"error": "..."}."""
+    """Run one engine call under the lock and record it in audit_log.
+
+    Never raises: errors become {"error": "..."}."""
+    # Every tool calls _wrap as its first statement, so the caller's frame holds the tool's
+    # name and its arguments by name (callables such as reset's inner helper are left out).
+    caller = sys._getframe(1)
+    tool = caller.f_code.co_name
+    args = {k: v for k, v in caller.f_locals.items() if not callable(v)}
     with _lock:
+        start = time.perf_counter()
         try:
-            return fn(_conn, *a, **kw)
+            result = fn(_conn, *a, **kw)
         except engine.IfGoError as e:
-            return {"error": str(e)}
+            result = {"error": str(e)}
         except Exception as e:  # never crash a tool call: report in plain words, keep the server healthy
             log.exception("tool %s failed", getattr(fn, "__name__", fn))
-            return {"error": f"Something went wrong ({type(e).__name__}: {e}). Nothing was charged; "
-                             "check the inputs and try again."}
+            result = {"error": f"Something went wrong ({type(e).__name__}: {e}). Nothing was charged; "
+                               "check the inputs and try again."}
         finally:
             if _conn.in_transaction:  # a failed write must never leave the database locked
                 _conn.execute("ROLLBACK")
+        _audit(tool, args, result, (time.perf_counter() - start) * 1000)
+        return result
 
 
 # ---------------------------------------------------------------- portfolio
