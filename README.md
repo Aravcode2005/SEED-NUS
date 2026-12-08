@@ -1,3 +1,4 @@
+
 # IF/GO: Conditional Travel Commitments Through an Autonomous AI Agent
 
 **SEED Hackathon 2026 · Team hexShadows · Theme: The Age of Autonomy · Sub-theme: No Screens**
@@ -6,7 +7,7 @@ Travel apps assume you already know *when, where and why* you are travelling. Re
 depend on things outside your control: an internship selection, a paper acceptance, a manager's
 approval. If you book early, you risk cancellation fees. If you wait, prices go up.
 
-IF/GO lets you describe a trip **and the condition under which it should happen**. An autonomous
+IF/GO lets you describe the trip **and the condition under which it should happen**. An autonomous
 agent then manages a whole **portfolio of possible trips**: it watches the conditions, detects date
 clashes and budget problems, decides *book now / hold refundable / wait / skip / cancel*, and
 carries out bookings, changes and cancellations through **MCP tools**. The traveller just
@@ -206,3 +207,5 @@ deploy/          MCP config file for judges
 All providers are simulated and no real money moves: the assistant is told never to claim real tickets
 were issued. Roadmap: live airline data (Duffel), payments (Razorpay; needs a screen), multi-user login,
 integer paise.
+# SEED-NUS
+This is the final working copy of the IF/GO@SEED Hackathon
