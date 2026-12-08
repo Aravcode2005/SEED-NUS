@@ -85,7 +85,7 @@ export function TripDetail({ id }: { id: string }) {
                         <Icon name={kindIcon(item?.kind ?? "flight")} size={18} />
                       </span>
                       <span className="bookings__what">
-                        {item ? (item.kind === "hotel" ? `${item.provider}, ${item.destination}` : `${item.provider}, ${item.origin} to ${item.destination}`) : b.inventory_id}
+                        {item ? (!item.origin ? `${item.provider}, ${item.destination}` : `${item.provider}, ${item.origin} to ${item.destination}`) : b.inventory_id}
                         <span className="bookings__sub">
                           {item && shortDate(item.depart_date)}
                           {live ? `, paid ${money(b.price_paid)}` : `, ${money(b.refund)} refunded, ${money(b.fee)} fee`}

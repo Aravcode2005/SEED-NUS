@@ -172,9 +172,9 @@ export function ApprovalSheet({ auth, onClose }: { auth: Authorization; onClose:
               <li key={i.id}>
                 <Icon name={kindIcon(i.kind)} size={18} />
                 <span className="receipt__what">
-                  {i.kind === "hotel" ? `${i.provider}, ${i.destination}` : `${i.origin} to ${i.destination}`}
+                  {!i.origin ? `${i.provider}, ${i.destination}` : `${i.origin} to ${i.destination}`}
                   <span className="receipt__sub">
-                    {i.kind === "hotel" ? "Hotel" : i.provider}, {shortDate(i.depart_date)}
+                    {i.kind === "hotel" ? "Hotel" : i.kind === "activity" ? "Activity" : i.provider}, {shortDate(i.depart_date)}
                     {!i.refundable && <strong className="receipt__nonref">, non-refundable</strong>}
                   </span>
                 </span>

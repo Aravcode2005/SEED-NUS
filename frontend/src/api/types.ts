@@ -5,7 +5,7 @@
 export type TripStatus = "waiting" | "eligible" | "booked" | "cancelled" | "dropped";
 export type EventStatus = "pending" | "confirmed" | "rejected";
 export type ActionKind = "book" | "cancel" | "modify";
-export type InventoryKind = "flight" | "train" | "hotel";
+export type InventoryKind = "flight" | "train" | "hotel" | "activity";
 export type Verdict =
   | "BOOK_NOW"
   | "HOLD_REFUNDABLE"

@@ -12,4 +12,7 @@ __pycache__/
 .pytest_cache/
 node_modules/
 frontend/dist/
-.env
+.env*.db
+
+.handover/
+HANDOVER_CODEX.md

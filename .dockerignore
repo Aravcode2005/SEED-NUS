@@ -1,0 +1,14 @@
+.git
+.venv
+venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+*.egg-info
+*.db
+frontend/node_modules
+frontend/dist
+tests
+scripts
+docs
+demo.py

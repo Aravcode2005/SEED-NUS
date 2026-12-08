@@ -24,7 +24,8 @@ talks to their assistant and never opens an app.
  │                                    → read-back verification               │
  │ 4. Ledger & Reconciliation         charges · refunds · fees · audit log  │
  └───────────────────────────────── SQLite ─────────────────────────────────┘
-                     simulated flight / train / hotel providers
+      simulated market (ifgo/market.py): flights, trains, stays and activities
+      for ~85 Indian and world cities, generated deterministically on demand
 ```
 
 ## Quick start
@@ -33,10 +34,34 @@ talks to their assistant and never opens an app.
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"    / python -m pip install -e ".[dev]"
 
-python -m pytest -q            # 11 tests
-.venv/bin/python demo.py       # full scripted scenario over a real MCP stdio connection
-.venv/bin/python demo.py --interactive   # you approve or decline each money-moving action
+python -m pytest -q                      # unit, spec and MCP-layer tests
+python -m pytest tests/blackbox -v        # live: judge rehearsal + error fuzzer over Streamable HTTP
+python scripts/rehearsal.py               # the finale script, timed, with a readable transcript
+python scripts/fuzz_errors.py             # every tool with bad inputs: plain errors, never a crash
+.venv/bin/python demo.py                  # the conditional-trips story over a real MCP stdio connection
+.venv/bin/python demo.py --interactive    # you approve or decline each money-moving action
 ```
+
+### Hosted endpoint (what the jury connects to)
+
+```bash
+# any always-on host (no sleeping free tier: a cold start breaks the few-seconds rule)
+docker build -t ifgo .
+docker run -p 8000:8000 -e PORT=8000 -e IFGO_ALLOWED_HOSTS=your.domain -v ifgo-data:/data ifgo
+```
+
+| Variable | Value | Why |
+|---|---|---|
+| `PORT` | set by the platform | listening port; binds `0.0.0.0` when set |
+| `IFGO_ALLOWED_HOSTS` | your domain (comma-separated) or `*` | accept the public Host header on `/mcp` and `/api` (unset = localhost only) |
+| `IFGO_SCENARIO` | `empty` | judges start with no trips; budget follows trips (`auto` mode) |
+| `IFGO_SMTP_HOST` … `IFGO_SMTP_FROM` | optional | deliver `email_confirmation` over SMTP; unset = saved in the outbox as `simulated` |
+| `IFGO_DB` | `/data/ifgo.db` | database path; seeded once, never wiped on restart |
+
+MCP is served **stateless** at `https://your.domain/mcp` (Streamable HTTP, no login), so a restart never
+breaks a connected assistant. `GET /healthz` is a liveness probe. Judges add it with
+`claude mcp add --transport http ifgo https://your.domain/mcp`, or paste
+[`deploy/mcp-config.json`](deploy/mcp-config.json) into their client.
 
 ### Connect a real assistant (the "no screens" part)
 
@@ -54,16 +79,18 @@ claude mcp add ifgo -- "$PWD/.venv/bin/ifgo-server"
 }
 ```
 
-**Over HTTP** (any MCP client): `.venv/bin/ifgo-server --http`, which serves at `http://localhost:8000/mcp`.
+**Over HTTP** (any MCP client): `python -m ifgo.web` serves MCP at `http://localhost:8000/mcp`, plus the API and UI.
 
-Then just talk to it:
+Then just talk to it. The finale script (No Screens):
 
-> "What's the status of my trips?" → "I got selected for the Bangalore hackathon!" →
-> "OK, book it." → "My paper got accepted too, what now?" → "Fly me back from Mumbai instead of the train." →
-> "Where did my money go?"
+> "Plan a trip from Mumbai to Goa, 20 to 23 December, budget 40,000. I like beaches and morning flights." →
+> "Book the flights, a stay and two beach activities." → "Make it a better hotel." →
+> "Actually, come back on the 24th." → "Cancel the second activity." → "Does it all add up?"
 
-The database lives at `./ifgo.db` (override with the `IFGO_DB` environment variable) and is
-seeded with the demo scenario on first run. The `reset_demo` tool restores it.
+Or the conditional story: "I got selected for the Bangalore hackathon!" → "My paper got accepted too, what now?"
+
+The database lives at `./ifgo.db` (override with `IFGO_DB`) and is seeded once with `IFGO_SCENARIO`
+(`student_demo` locally, `empty` when hosted). `reset_demo_data(scenario)` starts fresh.
 
 ## Demo scenario
 
@@ -117,17 +144,44 @@ plain-language reasons (stored in `decisions` for `explain_trip`):
   item sold out between request and approval), everything rolls back and nothing is charged.
 * **Read-back verification.** After it commits, the server re-reads the affected bookings and re-runs ledger
   reconciliation. It returns `SUCCESS` only if both match.
-* **Append-only ledger.** Charges, refunds and fees are recorded separately, so every rupee can be traced.
+* **Append-only ledger.** Charges, refunds and fees are recorded separately, so every rupee can be traced:
+  `get_trip_summary` states `charges − refunds + fees = net spent` against the trip budget, plus the global
+  reconciliation (ledger = active bookings + fees lost).
+* **Slot guard.** A trip holds one outbound, one return, one stay and each activity once. A second stay or the
+  same activity is refused with "already booked" inside the approval transaction; nothing is charged.
+* **No silent changes.** `update_trip` never moves money: it lists the bookings that no longer fit, with
+  replacement ids, and the assistant uses `change_booking` / `cancel_booking`, each approved.
+* **Plain errors.** Every tool returns data or `{"error": "..."}` in plain words (bad ids, bad dates, missing
+  arguments), never a stack trace. Checked by `scripts/fuzz_errors.py` (200+ bad inputs).
 
 ## MCP tools
 
 | Area | Tools |
 |---|---|
-| Portfolio | `get_status`, `create_trip`, `set_event_status`, `update_event_likelihood`, `set_total_budget`, `evaluate_portfolio`, `detect_conflicts`, `explain_trip` |
-| Inventory | `search_inventory` |
-| Execution | `request_booking`, `request_cancellation`, `request_modification`, `approve_action`, `reject_action`, `list_pending_approvals` |
-| Finance | `get_ledger`, `reconcile` |
-| Demo | `reset_demo` · resource `ifgo://status` · prompt `plan_my_travel` |
+| Plan | `create_trip`, `update_trip`, `set_preferences`, `get_status`, `explain_trip` |
+| Search (simulated market) | `search_flights`, `search_stays`, `search_activities`, `search_inventory` |
+| Recommend | `compare_options` (score 0–100 + reasons + "A beats B because…"), `evaluate_portfolio`, `detect_conflicts` |
+| Conditions | `set_event_status`, `update_event_likelihood` |
+| Book / change / cancel | `book_item`, `change_booking`, `cancel_booking` (and the package forms `request_booking`, `request_modification`, `request_cancellation`) → `approve_action` / `reject_action`, `list_pending_approvals` |
+| Money | `get_trip_summary`, `get_ledger`, `reconcile`, `set_total_budget` |
+| Group travel | `add_traveller` / `remove_traveller` (each person's own preferences, merged for the trip), `split_costs` (even or by shares, from the ledger, exact to the paisa), `email_confirmation` / `list_emails` |
+| Reset | `reset_demo_data` · resource `ifgo://status` · prompt `plan_my_travel` |
+
+### Group travel (stretch goals)
+
+* **Group preferences.** `add_traveller` stores each person's preferences on the trip. The trip's ranking
+  uses their merge: refundable if anyone needs it, the majority departure time (no preference on a tie),
+  one transport mode only if nobody disagrees, the strictest hotel rating and nightly cap, and every
+  interest with shared ones first. `how_merged` explains each choice in one sentence to read out.
+  `set_preferences` on a group trip sets trip-wide choices that join the merge.
+* **Split costs.** `split_costs` divides what the trip really cost (charges − refunds + fees) evenly or by
+  shares (`{"Asha": 2, "Ben": 1}`), in whole paise, so the shares always add up exactly. The trip
+  summary includes the split for group trips.
+* **Email confirmations.** `email_confirmation` sends the day-by-day itinerary, booking ids, money check
+  and who pays what to the travellers (or the given addresses). Every email is recorded in the outbox
+  (`list_emails`). Set `IFGO_SMTP_HOST`, `IFGO_SMTP_PORT` (587), `IFGO_SMTP_USER`, `IFGO_SMTP_PASSWORD`
+  and `IFGO_SMTP_FROM` to deliver over SMTP (STARTTLS); without them the email is kept in the outbox
+  and reported as `simulated`.
 
 ## Design
 
@@ -136,12 +190,19 @@ See [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md) for architecture, data model,
 ## Project layout
 
 ```
-ifgo/db.py       SQLite schema and connection
-ifgo/engine.py   commitment engine, decision engine, execution, reconciliation (no MCP dependency)
-ifgo/server.py   MCP server (typed tools, instructions for the assistant)
-ifgo/seed.py     simulated providers and the demo scenario
-demo.py          scripted end-to-end run as an MCP client over stdio
-tests/           pytest suite
+ifgo/db.py       SQLite schema, connection and in-place migration
+ifgo/group.py    group travel: travellers + merged preferences, cost split, email confirmations
+ifgo/engine.py   commitment engine, decision engine, slots, compare, update_trip, summary (no MCP dependency)
+ifgo/market.py   deterministic simulated market for any city (city table, price models)
+ifgo/server.py   MCP server (typed tools, voice-first instructions, plain errors)
+ifgo/web.py      Streamable HTTP /mcp + JSON /api + UI; host allowlist; $PORT
+ifgo/seed.py     scenarios: empty (hosted) and student_demo
+demo.py          scripted conditional-trips run as an MCP client over stdio
+scripts/         rehearsal.py (finale over HTTP), fuzz_errors.py (bad inputs, host checks)
+tests/           unit, spec (test_spec_codex.py), MCP layer, blackbox (live)
+deploy/          MCP config file for judges
 ```
 
-All providers are simulated and no real money moves.
+All providers are simulated and no real money moves: the assistant is told never to claim real tickets
+were issued. Roadmap: live airline data (Duffel), payments (Razorpay; needs a screen), multi-user login,
+integer paise.

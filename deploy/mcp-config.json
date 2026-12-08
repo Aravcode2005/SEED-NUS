@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ifgo": {
+      "type": "http",
+      "url": "https://YOUR-DOMAIN/mcp"
+    }
+  }
+}

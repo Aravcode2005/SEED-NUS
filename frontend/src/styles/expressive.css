@@ -1,0 +1,685 @@
+/* ==========================================================================
+   Expressive layer (Material 3 Expressive, Google colours).
+   Loaded last: it only restyles existing classes, so every screen and the API
+   contract stay the same. Motion is springy, colour is bold, shapes are round.
+   Everything animated is switched off under prefers-reduced-motion (end of file).
+   ========================================================================== */
+
+/* ------------------------------------------------------------ page canvas */
+body {
+  background:
+    radial-gradient(900px 520px at -8% -10%, rgba(66, 133, 244, 0.16), transparent 60%),
+    radial-gradient(700px 480px at 108% 4%, rgba(251, 188, 4, 0.18), transparent 60%),
+    radial-gradient(800px 600px at 100% 100%, rgba(52, 168, 83, 0.14), transparent 60%),
+    radial-gradient(700px 520px at -6% 104%, rgba(234, 67, 53, 0.12), transparent 60%),
+    #f7f9ff;
+  background-attachment: fixed;
+}
+
+h1, h2, h3, .plan, .page-header__title, .card__title, .totals__big, .ring__amount {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: rgba(251, 188, 4, 0.45);
+}
+
+/* ------------------------------------------------------------ navigation */
+.nav {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border-right: none;
+  box-shadow: 1px 0 0 rgba(32, 48, 70, 0.06), 8px 0 30px rgba(66, 133, 244, 0.06);
+}
+
+.nav__icon {
+  transition: transform var(--med) var(--spring), background-color var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+
+.nav__link:hover .nav__icon {
+  transform: translateY(-2px) scale(1.06);
+}
+
+.nav__link:active .nav__icon {
+  transform: scale(0.92);
+}
+
+/* Each destination owns one of Google's colours. */
+.nav__list li:nth-child(1) .nav__link.is-active .nav__icon { background: #d3e3fd; color: #0b57d0; }
+.nav__list li:nth-child(2) .nav__link.is-active .nav__icon { background: #c4eed0; color: #0f5223; }
+.nav__list li:nth-child(3) .nav__link.is-active .nav__icon { background: #ffe8a3; color: #6d4c00; }
+.nav__list li:nth-child(4) .nav__link.is-active .nav__icon { background: #ffdad5; color: #8c1d18; }
+.nav__list li:nth-child(5) .nav__link.is-active .nav__icon {
+  background: linear-gradient(135deg, #d3e3fd, #c4eed0 40%, #ffe8a3 70%, #ffdad5);
+  color: #1f1f1f;
+}
+
+.nav__link.is-active .nav__icon {
+  animation: pop-in 420ms var(--spring) backwards;
+}
+
+.nav__badge {
+  background: var(--g-red);
+  box-shadow: 0 0 0 3px #fff;
+  animation: wiggle 2.4s var(--ease) infinite;
+}
+
+/* ------------------------------------------------------------ logo */
+.logo {
+  transition: transform var(--med) var(--spring);
+}
+
+.logo:hover {
+  transform: rotate(-6deg) scale(1.08);
+}
+
+.logo__slash {
+  background: var(--brand-gradient) !important;
+}
+
+/* ------------------------------------------------------------ top bar */
+.topbar {
+  background: rgba(247, 249, 255, 0.7);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+
+.approval-pill {
+  background: linear-gradient(135deg, var(--g-yellow), #ffd35a) !important;
+  color: #3d2a00 !important;
+  border: none !important;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(251, 188, 4, 0.45);
+  animation: breathe 2.2s var(--ease) infinite;
+}
+
+.icon-btn {
+  transition: transform var(--med) var(--spring), background-color var(--fast) var(--ease);
+}
+
+.icon-btn:hover {
+  transform: rotate(-12deg) scale(1.08);
+}
+
+/* ------------------------------------------------------------ buttons */
+.btn {
+  min-height: 46px;
+  padding: 0 22px;
+  font-weight: 700;
+  font-size: var(--text-md);
+  letter-spacing: 0.01em;
+  transition: transform var(--med) var(--spring), box-shadow var(--med) var(--ease), background-position var(--med) var(--ease), filter var(--fast) var(--ease);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.03);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.95);
+  transition-duration: 90ms;
+}
+
+.btn--primary {
+  background: linear-gradient(120deg, #1a73e8 0%, #4285f4 45%, #1a73e8 100%);
+  background-size: 200% 100%;
+  color: #fff;
+  border: none;
+  box-shadow: 0 6px 18px rgba(26, 115, 232, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background-position: 100% 0;
+  box-shadow: 0 10px 26px rgba(26, 115, 232, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.btn--secondary {
+  background: #fff;
+  color: #0b57d0;
+  border: 2px solid #c2d7fb;
+  box-shadow: 0 3px 10px rgba(32, 48, 70, 0.06);
+}
+
+.btn--secondary:hover:not(:disabled) {
+  background: #eef4ff;
+  border-color: #8ab4f8;
+}
+
+.btn--danger {
+  background: linear-gradient(120deg, #d93025, #ea4335);
+  color: #fff;
+  border: none;
+  box-shadow: 0 6px 18px rgba(217, 48, 37, 0.32);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: rgba(66, 133, 244, 0.1);
+}
+
+.btn--small {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: var(--text-sm);
+}
+
+.btn svg {
+  transition: transform var(--med) var(--spring);
+}
+
+.btn:hover:not(:disabled) svg {
+  transform: rotate(-10deg) scale(1.15);
+}
+
+/* ------------------------------------------------------------ cards */
+.card {
+  position: relative;
+  border: none;
+  border-radius: var(--r-lg);
+  padding: 22px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 1px 2px rgba(32, 48, 70, 0.05), 0 8px 28px rgba(32, 48, 70, 0.07);
+  transition: transform var(--med) var(--spring), box-shadow var(--med) var(--ease);
+  animation: rise-in 520ms var(--spring-soft) backwards;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 2px 4px rgba(32, 48, 70, 0.05), 0 18px 40px rgba(32, 48, 70, 0.12);
+}
+
+/* A coloured cap on every card, cycling through Google's four colours. */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0 22px auto;
+  height: 5px;
+  border-radius: 0 0 6px 6px;
+  background: var(--g-blue);
+  opacity: 0.9;
+}
+
+.card:nth-of-type(4n + 2)::before { background: var(--g-red); }
+.card:nth-of-type(4n + 3)::before { background: var(--g-yellow); }
+.card:nth-of-type(4n + 4)::before { background: var(--g-green); }
+
+/* Staggered entrance for grids of cards. */
+.dash > :nth-child(2), .grid > :nth-child(2), .decision-grid > :nth-child(2), .money-grid > :nth-child(2) { animation-delay: 70ms; }
+.dash > :nth-child(3), .grid > :nth-child(3), .decision-grid > :nth-child(3), .money-grid > :nth-child(3) { animation-delay: 140ms; }
+.dash > :nth-child(4), .grid > :nth-child(4), .decision-grid > :nth-child(4), .money-grid > :nth-child(4) { animation-delay: 210ms; }
+.dash > :nth-child(5), .grid > :nth-child(5), .decision-grid > :nth-child(5), .money-grid > :nth-child(5) { animation-delay: 280ms; }
+.dash > :nth-child(n + 6), .grid > :nth-child(n + 6), .decision-grid > :nth-child(n + 6) { animation-delay: 340ms; }
+
+.card__title {
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.count {
+  background: var(--g-red) !important;
+  color: #fff !important;
+  animation: pop-in 500ms var(--spring) both;
+}
+
+/* ------------------------------------------------------------ hero */
+.hero {
+  border: none;
+  padding: 44px 40px 38px;
+  min-height: 300px;
+  color: #fff;
+  background:
+    radial-gradient(420px 300px at 88% 12%, rgba(251, 188, 4, 0.55), transparent 65%),
+    radial-gradient(420px 320px at 100% 100%, rgba(52, 168, 83, 0.55), transparent 65%),
+    radial-gradient(360px 280px at 0% 100%, rgba(234, 67, 53, 0.45), transparent 65%),
+    linear-gradient(135deg, #0b57d0 0%, #1a73e8 45%, #4285f4 100%);
+  box-shadow: 0 24px 60px rgba(26, 115, 232, 0.35);
+  animation: rise-in 600ms var(--spring-soft) backwards;
+}
+
+.hero::before {
+  /* soft dotted texture */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1.2px, transparent 1.4px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(115deg, #000 10%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero__glow {
+  display: none;
+}
+
+.hero .plan {
+  position: relative;
+  max-width: 22ch;
+  font-size: clamp(2rem, 1.2rem + 2.6vw, 3.25rem);
+  line-height: 1.08;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(11, 87, 208, 0.35);
+}
+
+.hero .plan__trip {
+  color: #fff;
+  text-decoration: none;
+  padding: 0 0.22em;
+  margin: 0 -0.04em;
+  border-radius: 0.3em;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 -0.14em 0 var(--hl, var(--g-yellow));
+  transition: background-color var(--fast) var(--ease), transform var(--med) var(--spring);
+  display: inline-block;
+}
+
+.hero .plan__trip:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: translateY(-3px) rotate(-1.5deg);
+}
+
+.hero .plan__trip--green { --hl: #81e3a0; }
+.hero .plan__trip--yellow { --hl: var(--g-yellow); }
+.hero .plan__trip--red { --hl: #ff8a80; }
+.hero .plan__trip--blue { --hl: #aecbfa; }
+
+.hero__sub {
+  color: rgba(255, 255, 255, 0.92);
+  font-size: var(--text-lg);
+  max-width: 54ch;
+}
+
+.hero .btn--primary {
+  background: #fff;
+  color: #0b57d0;
+  box-shadow: 0 8px 24px rgba(11, 30, 80, 0.25);
+}
+
+.hero .btn--primary:hover:not(:disabled) {
+  background: #fff;
+  box-shadow: 0 14px 32px rgba(11, 30, 80, 0.3);
+}
+
+.hero .btn--secondary {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.hero .btn--secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.26);
+  border-color: #fff;
+}
+
+.hero__hello {
+  position: relative;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 8px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-weight: 700;
+  font-size: var(--text-sm);
+  backdrop-filter: blur(6px);
+}
+
+.hero__hello-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: conic-gradient(var(--g-blue) 0 25%, var(--g-red) 0 50%, var(--g-yellow) 0 75%, var(--g-green) 0);
+  animation: spin 6s linear infinite;
+}
+
+/* Floating travel stickers in the hero. */
+.stickers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sticker {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 12px 28px rgba(11, 30, 80, 0.28);
+  animation: float 6s ease-in-out infinite;
+  pointer-events: auto;
+  transition: transform var(--med) var(--spring);
+}
+
+.sticker:hover {
+  animation-play-state: paused;
+  transform: scale(1.18) rotate(8deg);
+}
+
+.sticker svg {
+  width: 34px;
+  height: 34px;
+}
+
+.sticker--plane { top: 26px; right: 44px; transform: rotate(8deg); }
+.sticker--pin { top: 128px; right: 150px; width: 54px; height: 54px; border-radius: 50%; animation-delay: -1.5s; animation-duration: 7s; }
+.sticker--sun { bottom: 34px; right: 40px; width: 58px; height: 58px; border-radius: 18px; animation-delay: -3s; animation-duration: 5.5s; }
+.sticker--bag { bottom: 70px; right: 210px; width: 50px; height: 50px; border-radius: 16px; animation-delay: -4.2s; animation-duration: 8s; }
+
+@media (max-width: 1100px) {
+  .sticker--pin, .sticker--bag { display: none; }
+}
+
+@media (max-width: 760px) {
+  .hero { padding: 30px 22px 26px; min-height: 0; }
+  .stickers { display: none; }
+}
+
+/* ------------------------------------------------------------ budget ring */
+.ring__value {
+  filter: drop-shadow(0 4px 10px rgba(66, 133, 244, 0.35));
+  transition: stroke-dashoffset 1.1s var(--spring-soft);
+}
+
+.ring__amount {
+  font-weight: 800;
+}
+
+/* ------------------------------------------------------------ badges, pills, chips */
+.badge, .pill, .chip {
+  border-radius: var(--r-pill);
+  font-weight: 700;
+  transition: transform var(--med) var(--spring);
+}
+
+.badge:hover, .pill:hover, .chip:hover {
+  transform: scale(1.06) rotate(-1deg);
+}
+
+.chip {
+  border-width: 2px;
+}
+
+.chip.is-active, .chip[aria-pressed="true"] {
+  background: #d3e3fd;
+  border-color: #4285f4;
+  color: #0b57d0;
+}
+
+.priority__dot.is-on {
+  background: var(--g-yellow);
+  box-shadow: 0 0 0 2px rgba(251, 188, 4, 0.25);
+}
+
+/* ------------------------------------------------------------ lists inside cards */
+.approvals li, .conditions li, .options li, .ledger-mini li, .history li, .bookings li {
+  transition: transform var(--med) var(--spring), background-color var(--fast) var(--ease);
+  border-radius: var(--r-md);
+}
+
+.approvals li:hover, .conditions li:hover, .options li:hover, .bookings li:hover {
+  transform: translateX(4px);
+  background: rgba(66, 133, 244, 0.06);
+}
+
+/* ------------------------------------------------------------ trip passes */
+.pass {
+  border-radius: var(--r-lg) !important;
+  transition: transform var(--med) var(--spring), box-shadow var(--med) var(--ease);
+  animation: rise-in 520ms var(--spring-soft) backwards;
+}
+
+.pass:hover {
+  transform: translateY(-4px) rotate(-0.6deg);
+  box-shadow: 0 20px 44px rgba(32, 48, 70, 0.16);
+}
+
+.passes > :nth-child(2) { animation-delay: 80ms; }
+.passes > :nth-child(3) { animation-delay: 160ms; }
+.passes > :nth-child(n + 4) { animation-delay: 240ms; }
+
+.pass__code {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+/* ------------------------------------------------------------ decisions */
+.decision {
+  transition: transform var(--med) var(--spring), box-shadow var(--med) var(--ease);
+}
+
+.decision:hover {
+  transform: translateY(-3px);
+}
+
+/* ------------------------------------------------------------ timeline */
+.timeline__bar {
+  border-radius: var(--r-pill) !important;
+  transition: transform var(--med) var(--spring), filter var(--fast) var(--ease);
+  animation: grow-x 700ms var(--spring-soft) backwards;
+  transform-origin: left center;
+}
+
+.timeline__bar:hover {
+  transform: scaleY(1.18);
+  filter: saturate(1.2) brightness(1.03);
+}
+
+.timeline__bar--blue { background: linear-gradient(90deg, #4285f4, #8ab4f8) !important; color: #fff !important; }
+.timeline__bar--green { background: linear-gradient(90deg, #34a853, #81c995) !important; color: #fff !important; }
+.timeline__bar--yellow { background: linear-gradient(90deg, #fbbc04, #fdd663) !important; color: #3d2a00 !important; }
+
+/* ------------------------------------------------------------ empty states */
+.empty__icon {
+  width: 72px !important;
+  height: 72px !important;
+  border-radius: 24px !important;
+  background: linear-gradient(135deg, #d3e3fd, #c4eed0) !important;
+  color: #0b57d0 !important;
+  animation: bob 3.2s ease-in-out infinite;
+}
+
+.empty__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+/* ------------------------------------------------------------ sheets (dialogs) */
+.sheet {
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  animation: sheet-up 460ms var(--spring-soft) both;
+}
+
+@media (min-width: 761px) {
+  .sheet { border-radius: var(--r-xl); }
+}
+
+.sheet-backdrop {
+  background: rgba(11, 30, 80, 0.32) !important;
+  backdrop-filter: blur(4px);
+}
+
+.sheet__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.field input, .field select, .field textarea, .composer textarea, .composer input {
+  border-radius: var(--r-md) !important;
+  border-width: 2px !important;
+  transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+
+.field input:focus, .field select:focus, .field textarea:focus, .composer textarea:focus, .composer input:focus {
+  border-color: #4285f4 !important;
+  box-shadow: 0 0 0 4px rgba(66, 133, 244, 0.18) !important;
+  outline: none;
+}
+
+/* approval results */
+.result--ok .result__mark {
+  animation: pop-in 640ms var(--spring) both;
+}
+
+/* ------------------------------------------------------------ assistant chat */
+.bubble {
+  animation: bubble-in 380ms var(--spring) both;
+}
+
+.bubble--you {
+  background: linear-gradient(135deg, #1a73e8, #4285f4) !important;
+  color: #fff !important;
+}
+
+.composer {
+  border-radius: var(--r-xl) !important;
+  box-shadow: 0 10px 30px rgba(66, 133, 244, 0.18);
+}
+
+.composer__send {
+  transition: transform var(--med) var(--spring);
+}
+
+.composer__send:hover:not(:disabled) {
+  transform: rotate(-20deg) scale(1.12);
+}
+
+.typing span {
+  background: var(--g-blue);
+}
+
+.typing span:nth-child(2) { background: var(--g-red); }
+.typing span:nth-child(3) { background: var(--g-yellow); }
+
+/* ------------------------------------------------------------ toasts */
+.toast {
+  border-radius: var(--r-pill) !important;
+  font-weight: 700;
+  padding: 12px 20px !important;
+  box-shadow: 0 14px 34px rgba(32, 48, 70, 0.22) !important;
+  animation: toast-in 480ms var(--spring) both;
+}
+
+.toast--success {
+  background: linear-gradient(135deg, #188038, #34a853) !important;
+  color: #fff !important;
+}
+
+.toast--error {
+  background: linear-gradient(135deg, #b3261e, #ea4335) !important;
+  color: #fff !important;
+}
+
+/* ------------------------------------------------------------ celebration */
+.confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 200;
+  overflow: hidden;
+}
+
+.confetti__bit {
+  position: absolute;
+  top: -20px;
+  width: 10px;
+  height: 14px;
+  border-radius: 3px;
+  animation: confetti-fall var(--dur, 1.6s) cubic-bezier(0.25, 0.6, 0.4, 1) forwards;
+}
+
+.confetti__bit--dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* ------------------------------------------------------------ skeletons */
+.skeleton, .skeleton-card {
+  background: linear-gradient(90deg, #eef3fd 0%, #fef7e0 25%, #e6f4ea 50%, #fce8e6 75%, #eef3fd 100%) !important;
+  background-size: 300% 100% !important;
+  animation: shimmer 1.8s linear infinite !important;
+}
+
+/* ------------------------------------------------------------ keyframes */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pop-in {
+  0% { transform: scale(0.6); }
+  70% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@keyframes float {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 0 -12px; rotate: -5deg; }
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(-4deg); }
+}
+
+@keyframes wiggle {
+  0%, 86%, 100% { transform: rotate(0); }
+  89% { transform: rotate(-14deg); }
+  93% { transform: rotate(12deg); }
+  96% { transform: rotate(-6deg); }
+}
+
+@keyframes breathe {
+  0%, 100% { box-shadow: 0 6px 18px rgba(251, 188, 4, 0.45); }
+  50% { box-shadow: 0 6px 28px rgba(251, 188, 4, 0.75); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes grow-x {
+  from { transform: scaleX(0.2); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+
+@keyframes sheet-up {
+  from { opacity: 0; transform: translateY(40px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes bubble-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.85); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes confetti-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--dx, 0), 105vh, 0) rotate(var(--rot, 540deg)); opacity: 0.9; }
+}
+
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* ------------------------------------------------------------ calm mode */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .confetti { display: none; }
+}

@@ -11,20 +11,22 @@ import { Sheet } from "./Sheet";
 import { EmptyState, ErrorState, SkeletonCard } from "./States";
 import { Badge, Button } from "./ui";
 
+const group = (k: string) => (k === "flight" || k === "train" ? "transport" : k);
+
 const label = (i: InventoryItem) =>
-  i.kind === "hotel" ? `${i.provider}, ${i.destination}` : `${i.provider} ${i.kind}, ${i.origin} to ${i.destination}`;
+  !i.origin ? `${i.provider}, ${i.destination}` : `${i.provider} ${i.kind}, ${i.origin} to ${i.destination}`;
 
 export function ModifySheet({ bookingId, item, pricePaid, onClose }: { bookingId: string; item: InventoryItem; pricePaid: number; onClose: () => void }) {
   const actions = useActions();
   const [selected, setSelected] = useState<string | null>(null);
   const { data, error, loading, reload } = useAsync(
-    () => (item.kind === "hotel" ? api.inventory({ destination: item.destination, kind: "hotel" }) : api.inventory({ origin: item.origin, destination: item.destination })),
+    () => (!item.origin ? api.inventory({ destination: item.destination, kind: item.kind }) : api.inventory({ origin: item.origin, destination: item.destination })),
     bookingId,
   );
 
   // Same kind of thing (hotel for hotel, transport for transport), within a day of the original.
   const near = (d: string) => Math.abs(parseDate(d).getTime() - parseDate(item.depart_date).getTime()) <= 86_400_000;
-  const options = (data ?? []).filter((o) => o.id !== item.id && (o.kind === "hotel") === (item.kind === "hotel") && near(o.depart_date));
+  const options = (data ?? []).filter((o) => o.id !== item.id && group(o.kind) === group(item.kind) && near(o.depart_date));
 
   function quote() {
     if (!selected) return;

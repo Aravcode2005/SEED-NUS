@@ -15,10 +15,10 @@ export function Itinerary({ pkg }: { pkg: Package }) {
             </span>
             <span className="itinerary__what">
               <span className="itinerary__route">
-                {i.kind === "hotel" ? `${i.provider}, ${i.destination}` : `${i.origin} to ${i.destination}`}
+                {!i.origin ? `${i.provider}, ${i.destination}` : `${i.origin} to ${i.destination}`}
               </span>
               <span className="itinerary__sub">
-                {i.kind === "hotel" ? "Check-in" : i.provider} {shortDate(i.depart_date)}
+                {i.kind === "hotel" ? "Check-in" : i.kind === "activity" ? "Activity" : i.provider} {shortDate(i.depart_date)}
                 {i.seats <= 4 && <span className="itinerary__scarce"> {i.seats} left</span>}
               </span>
             </span>

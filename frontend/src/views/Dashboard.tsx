@@ -52,6 +52,31 @@ function PlanSentence({ verdicts, tripById }: { verdicts: TripVerdict[]; tripByI
   );
 }
 
+function greeting(): string {
+  const h = new Date().getHours();
+  return h < 5 ? "Up late" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+}
+
+/** Floating travel stickers for the hero: decorative, hidden from screen readers. */
+function Stickers() {
+  return (
+    <div className="stickers" aria-hidden="true">
+      <span className="sticker sticker--plane">
+        <svg viewBox="0 0 24 24"><path fill="#4285f4" d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0v5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z" /></svg>
+      </span>
+      <span className="sticker sticker--pin">
+        <svg viewBox="0 0 24 24"><path fill="#ea4335" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" /></svg>
+      </span>
+      <span className="sticker sticker--sun">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#fbbc04" /><g stroke="#fbbc04" strokeWidth="2" strokeLinecap="round"><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8" /></g></svg>
+      </span>
+      <span className="sticker sticker--bag">
+        <svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="3" fill="#34a853" /><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" stroke="#34a853" strokeWidth="2" fill="none" /><path d="M4 12h16" stroke="#fff" strokeWidth="1.5" /></svg>
+      </span>
+    </div>
+  );
+}
+
 export function Dashboard() {
   const p = usePortfolio();
   const actions = useActions();
@@ -70,6 +95,11 @@ export function Dashboard() {
     <div className="dash">
       <section className="hero">
         <div className="hero__glow" aria-hidden="true" />
+        <Stickers />
+        <span className="hero__hello">
+          <span className="hero__hello-dot" aria-hidden="true" />
+          {greeting()}! Here's your travel plan
+        </span>
         <PlanSentence verdicts={plan.trips} tripById={tripById} />
         <p className="hero__sub">
           {pending.length > 0 ? `${plural(pending.length, "request is", "requests are")} waiting for your approval.` : "Nothing is waiting for your approval."}{" "}

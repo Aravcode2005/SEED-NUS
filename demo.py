@@ -133,9 +133,13 @@ async def main() -> None:
         step("5. Modify a confirmed booking")
         say("user", "Can I fly back from Mumbai instead of taking the overnight train?")
         mum = await a.call("explain_trip", trip_id="T-MUM")
-        train = next(b for b in mum["bookings"] if b["inventory_id"] == "TR-MD-202" and b["status"] == "confirmed")
-        await a.approve_flow(await a.call("request_modification", booking_id=train["id"],
-                                          new_inventory_id="FL-MD-103"))
+        train = next((b for b in mum["bookings"] if b["inventory_id"] == "TR-MD-202" and b["status"] == "confirmed"),
+                     None)
+        if train:
+            await a.approve_flow(await a.call("request_modification", booking_id=train["id"],
+                                              new_inventory_id="FL-MD-103"))
+        else:  # the traveller declined the Mumbai booking earlier, so there is no train to swap
+            say("agent", "There's no confirmed Mumbai return train to swap, so nothing to change here.")
 
         step("6. Financial reconciliation and audit trail")
         say("user", "Where did my money go?")
@@ -148,7 +152,8 @@ async def main() -> None:
         for e in await a.call("get_ledger"):
             print(f"  {DIM}#{e['id']:<3} {e['entry_type']:<7} {e['amount']:>9.0f}  {e['trip_id']:<6} {e['note']}{X}")
         exp = await a.call("explain_trip", trip_id="T-BLR")
-        say("agent", "Why Bangalore was cancelled: " + " ".join(exp["decision_history"][0]["reasons"]))
+        if exp.get("decision_history"):
+            say("agent", "Latest reasoning on Bangalore: " + " ".join(exp["decision_history"][0]["reasons"]))
 
 
 if __name__ == "__main__":
